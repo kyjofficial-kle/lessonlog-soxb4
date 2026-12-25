@@ -293,6 +293,11 @@ window.__boot = (D) => {
 document.title = `${D.student.display} 국어 수업 기록`;
 const DOW = ["일","월","화","수","목","금","토"];
 const SEL = { "화작":"화법과 작문", "언매":"언어와 매체" };
+/* 2028학년도 수능(2026-12 이후 시험)부터 선택과목 없음. 배점은 문항 수(20·15·10) 비례 근사로 정답률 계산에만 쓴다. */
+const NEW_FROM = "2026-12-01", isNewK = d => (d || "") >= NEW_FROM;
+const partsOf = d => isNewK(d) ? [["sel","화법·언어",22],["read","독서·작문",44],["lit","문학",34]] : [["read","독서",38],["lit","문학",38],["sel",SEL[D.student.elective]||D.student.elective||"선택",24]];
+const partText = (e, d, sep) => partsOf(d).map(([k,l,m]) => e[k] != null ? `${l} ${e[k]}${isNewK(d) ? "" : "/" + m}` : "").filter(Boolean).join(sep);
+const PC = { read:"var(--s0)", lit:"var(--s1)", sel:"var(--s2)" }, lastParts = () => exams.filter(e => e.read != null || e.lit != null || e.sel != null).map(e => e.date).sort().pop();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -318,7 +323,7 @@ function message(s){
   if(e && (e.raw!=null || e.read!=null)){
     const par = [e.grade && `${e.grade}등급`, e.std != null && e.std !== "" && `표준점수 ${e.std}`, e.pct && `백분위 ${e.pct}`, e.cut && `1컷 ${e.cut}`].filter(Boolean).join(" / ");
     if(e.raw!=null) L.push(`${e.official ? e.title : (e.title || "모의고사")} 결과 : 원점수 ${e.raw}점${par ? ` (${par})` : ""}`);
-    const det = [e.read!=null && `독서 ${e.read}/38`, e.lit!=null && `문학 ${e.lit}/38`, e.sel!=null && `${SEL[D.student.elective]||"선택"} ${e.sel}/24`].filter(Boolean).join(" - ");
+    const det = partText(e, s.date, " - ");
     if(det) L.push("상세결과 : " + det);
     if(e.wrong) L.push("오답문항: " + e.wrong);
   }
@@ -398,17 +403,17 @@ const MODES = {
     hlines:[{v:96,label:"96 · 1등급"},{v:89,label:"89 · 2등급"},{v:77,label:"77 · 3등급"}],
     series:[{ name:"백분위", c:"var(--accent)", pts: exams.filter(e => pctNum(e.pct) != null).map(e => ({ date:e.date, v:pctNum(e.pct), official:e.official, name:e.title, label:label(e) })) }] }) },
   area: { name:"영역별", sub:"영역별 정답률 = 점수 ÷ 배점", chart: () => lineChart({ label:"영역별 정답률", shapes:true, yMax:100, empty:"영역별 점수가 없습니다.",
-    series:[["read",38,"독서","var(--s0)"],["lit",38,"문학","var(--s1)"],["sel",24,D.student.elective||"선택","var(--s2)"]].map(([k,max,nm,c]) => ({ name:nm, c, pts: exams.filter(e => e[k] != null).map(e => ({ date:e.date, v:Math.round(e[k]/max*100), official:e.official, name:`${nm} · ${e.title}`, label:`${e[k]}/${max}` })) })) }) },
+    series:partsOf(lastParts()).map(([k,nm]) => ({ name:nm, c:PC[k], pts: exams.filter(e => e[k] != null).map(e => { const p = partsOf(e.date).find(x => x[0] === k); return { date:e.date, v:Math.min(100, Math.round(e[k]/p[2]*100)), official:e.official, name:`${p[1]} · ${e.title}`, label: isNewK(e.date) ? `${e[k]}점` : `${e[k]}/${p[2]}` }; }) })) }) },
   pre: { name:"예습 시험", sub:"수업 시작 때 보는 예습 시험(Pre-test) 정답률", chart: () => lineChart({ label:"예습 시험 정답률", labelLast:true, yMax:100, empty:"예습 시험 기록이 없습니다.",
     series:[{ name:"예습 시험", c:"var(--accent)", pts: lessons.filter(s => s.pretest && s.pretest.score != null && s.pretest.total).map(s => ({ date:s.date, v:Math.round(s.pretest.score/s.pretest.total*100), name:"예습 시험", label:`${s.pretest.score}/${s.pretest.total}` })) }] }) },
 };
 let mode = "raw", allExams = false;
 function renderScore(){
-  const M = MODES[mode]; const list = [...exams].reverse(); const shown = allExams ? list : list.slice(0, 6);
+  const M = MODES[mode], LP = lastParts(), PT = partsOf(LP); const list = [...exams].reverse(); const shown = allExams ? list : list.slice(0, 6);
   document.getElementById("score").innerHTML = `<header><div><h2>성적 변화</h2><div class="sub">${M.sub}</div></div><div class="seg" role="group" aria-label="보기 선택">${Object.entries(MODES).map(([k,v]) => `<button data-mode="${k}" aria-pressed="${k===mode}">${v.name}</button>`).join("")}</div></header>
   <div class="body">${M.chart()}</div>
-  <div class="tbl"><table><thead><tr><th>날짜</th><th>시험</th><th>원점수</th><th>백분위</th><th>등급</th><th>독서</th><th>문학</th><th>${esc(D.student.elective||"선택")}</th></tr></thead><tbody>
-  ${shown.map(e => `<tr><td>${md(e.date)}</td><td>${e.official ? '<span class="pill">평가원</span> ' : ""}${esc(e.title)}</td><td><b>${e.raw ?? "—"}</b></td><td>${esc(e.pct || "—")}</td><td>${esc(e.grade || "—")}</td><td>${e.read ?? "—"}</td><td>${e.lit ?? "—"}</td><td>${e.sel ?? "—"}</td></tr>`).join("")}</tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>날짜</th><th>시험</th><th>원점수</th><th>백분위</th><th>등급</th>${PT.map(p => `<th>${esc(p[1])}</th>`).join("")}</tr></thead><tbody>
+  ${shown.map(e => `<tr><td>${md(e.date)}</td><td>${e.official ? '<span class="pill">평가원</span> ' : ""}${esc(e.title)}</td><td><b>${e.raw ?? "—"}</b></td><td>${esc(e.pct || "—")}</td><td>${esc(e.grade || "—")}</td>${isNewK(e.date) === isNewK(LP) ? PT.map(([k]) => `<td>${e[k] ?? "—"}</td>`).join("") : `<td colspan="3">${esc(partText(e, e.date, " · ") || "—")}</td>`}</tr>`).join("")}</tbody></table></div>
   ${list.length > 6 ? `<button class="more" data-act="exams">${allExams ? "최근 6개만 보기" : `시험 기록 전체 보기 (${list.length}개)`}</button>` : ""}`;
 }
 function renderHw(){
@@ -437,7 +442,7 @@ function resultsHTML(s){
   const e = s.exam;
   if(e && (e.raw != null || e.read != null)){
     const par = [e.grade && `${e.grade}등급`, e.std != null && e.std !== "" && `표준 ${e.std}`, e.pct && `백분위 ${e.pct}`, e.cut && `1컷 ${e.cut}`].filter(Boolean).join(" · ");
-    const det = [e.read!=null && `독서 ${e.read}/38`, e.lit!=null && `문학 ${e.lit}/38`, e.sel!=null && `${SEL[D.student.elective]||"선택"} ${e.sel}/24`].filter(Boolean).join(" · ");
+    const det = partText(e, s.date, " · ");
     items.push(`<div class="res exam"><span class="rk">${esc(e.official ? e.title : (e.title || "모의고사"))}</span>${e.raw != null ? `<b>${esc(e.raw)}<small>점</small></b>` : ""}${par ? `<span class="rs">${esc(par)}</span>` : ""}${det ? `<span class="rs">${esc(det)}</span>` : ""}${e.wrong ? `<span class="rs">오답 ${esc(e.wrong)}</span>` : ""}</div>`);
   }
   return items.length ? `<div class="blk wide results"><div class="bt"><i style="background:var(--s1)"></i>결과</div><div class="resrow">${items.join("")}</div></div>` : "";
@@ -490,7 +495,7 @@ function renderAll(){
   el.innerHTML = `<header><div><h2>전 과목 성적</h2><div class="sub">평가원 모의평가 성적표 기준</div></div></header>
   ${M.map((m, mi) => { const P = M.slice(mi + 1).find(x => x.items) || null; return `<div class="body"><div class="mhd"><b>${esc(m.label || "모의고사")}</b><span>${m.date ? md(m.date) : ""}</span>${m.note ? `<span class="pill">${esc(m.note)}</span>` : ""}</div>
     <div class="tbl"><table class="mt"><thead><tr><th>영역</th><th>선택과목</th><th>표준점수</th><th>백분위</th>${P ? `<th>${esc(short(P))} 대비</th>` : ""}<th>등급</th></tr></thead><tbody>
-    ${AREAS.filter(([k]) => m.items[k] && (m.items[k].g != null || m.items[k].std != null)).map(([k,l]) => { const c = m.items[k], p = P && P.items[k] && (!c.sub || !P.items[k].sub || c.sub === P.items[k].sub) ? P.items[k] : null;
+    ${AREAS.filter(([k]) => m.items[k] && (m.items[k].g != null || m.items[k].std != null)).map(([k,l0]) => { const l = isNewK(m.date) ? ({ inq1:"통합사회", inq2:"통합과학" })[k] || l0 : l0, c = m.items[k], p = P && P.items[k] && (!c.sub || !P.items[k].sub || c.sub === P.items[k].sub) ? P.items[k] : null;
       return `<tr${k === "kor" ? ' class="me"' : ""}><td><b>${l}</b></td><td>${esc(c.sub || "—")}</td><td>${c.std ?? "—"}</td><td>${c.pct ?? "—"}</td>${P ? `<td>${p ? delta(c, p) : "—"}</td>` : ""}<td>${chip(c.g)}</td></tr>`; }).join("")}
     </tbody></table></div></div>`; }).join("")}`;
 }
