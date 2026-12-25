@@ -19,6 +19,11 @@ def clean(note):
         out.append(line)
     return '\n'.join(out).strip()
 
+def mock_note(n):
+    """성적표 내부 메모는 숨기고, 추정·환산이라는 사실만 짧게 남긴다."""
+    if not str(n or '').startswith('성적통지표 확정'): return n
+    return '성적통지표 기준 · 원점수는 가채점 기준 추정' + (' · 등급·백분위는 환산값' if '환산' in n else '')
+
 def empty(r):
     return not any([r.get('progress'), r.get('note'), r.get('hw'), r.get('tests'), r.get('pretest'), r.get('exam'), r.get('hwRate') is not None])
 
@@ -59,7 +64,7 @@ def main(db, repo):
         S.sort(key=lambda r: (r.get('date') or '', r.get('no') if isinstance(r.get('no'), (int, float)) else -1))
         cur = [x.get('no') for x in sessions if x.get('sid') == sid and isinstance(x.get('no'), (int, float)) and (x.get('date') or '9') <= today
                and x.get('kind') != 'event' and not (x.get('kind', 'lesson') == 'lesson' and empty(x))]
-        body = {"next": next_of(sid, st, sessions, today), "curNo": max(cur) if cur else None, "teacher": "김용준", "student": {"display": pub.get('display') or st.get('name'), "elective": st.get('elective'), "unit": st.get('unit') or '차시'}, "sessions": S, "ksim": (st.get("ksim") if isinstance(st.get("ksim"), dict) and st["ksim"].get("show") is not False else None), "sims": [{"label": x.get("label"), "date": x.get("date"), "fit": x.get("fit"), "reach": x.get("reach"), "fitTotal": x.get("fitTotal"), "reachTotal": x.get("reachTotal"), "fit0": x.get("fit0"), "reach0": x.get("reach0"), "memo": x.get("memo"), "nb": x.get("nb"), "nb0": x.get("nb0"), "fitTop": x.get("fitTop"), "fitTop0": x.get("fitTop0")} for x in (st.get("sims") or []) if x.get("show") is not False], "univ": ({k: st["univ"].get(k) for k in ("source","date","basis","input","fit","reach","fitTotal","reachTotal","nubaek")} if isinstance(st.get("univ"), dict) else None), "mocks": [{"label": m.get("label"), "date": m.get("date"), "note": m.get("note"), "items": m.get("items") or {}} for m in (st.get("mocks") or [])], "farewell": ({"title": st["farewell"].get("title"), "text": st["farewell"]["text"]} if isinstance(st.get("farewell"), dict) and st["farewell"].get("text") and st["farewell"].get("show") is not False else None), "advice": ({"text": st["advice"]["text"], "date": st["advice"].get("date")} if isinstance(st.get("advice"), dict) and st["advice"].get("text") and st["advice"].get("show") is not False else None)}
+        body = {"next": next_of(sid, st, sessions, today), "curNo": max(cur) if cur else None, "teacher": "김용준", "student": {"display": pub.get('display') or st.get('name'), "elective": st.get('elective'), "unit": st.get('unit') or '차시'}, "sessions": S, "ksim": (st.get("ksim") if isinstance(st.get("ksim"), dict) and st["ksim"].get("show") is not False else None), "sims": [{"label": x.get("label"), "date": x.get("date"), "fit": x.get("fit"), "reach": x.get("reach"), "fitTotal": x.get("fitTotal"), "reachTotal": x.get("reachTotal"), "fit0": x.get("fit0"), "reach0": x.get("reach0"), "memo": x.get("memo"), "nb": x.get("nb"), "nb0": x.get("nb0"), "fitTop": x.get("fitTop"), "fitTop0": x.get("fitTop0")} for x in (st.get("sims") or []) if x.get("show") is not False], "univ": ({k: st["univ"].get(k) for k in ("source","date","basis","input","fit","reach","fitTotal","reachTotal","nubaek")} if isinstance(st.get("univ"), dict) else None), "mocks": [{"label": m.get("label"), "date": m.get("date"), "note": mock_note(m.get("note")), "items": m.get("items") or {}} for m in (st.get("mocks") or [])], "farewell": ({"title": st["farewell"].get("title"), "text": st["farewell"]["text"]} if isinstance(st.get("farewell"), dict) and st["farewell"].get("text") and st["farewell"].get("show") is not False else None), "advice": ({"text": st["advice"]["text"], "date": st["advice"].get("date")} if isinstance(st.get("advice"), dict) and st["advice"].get("text") and st["advice"].get("show") is not False else None)}
         key = key_of(pub['key']); out = os.path.join(repo, pub['path'], 'data.json')
         try:
             E = json.load(open(out))
