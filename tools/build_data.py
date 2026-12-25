@@ -26,6 +26,19 @@ def load(path):
     x = json.load(open(path))
     return x.get('data', x) if isinstance(x.get('data'), dict) and 'sid' not in x else x
 
+def next_of(sid, st, sessions, today):
+    """다음 수업: 수업 중인 학생만. 기록해 둔 앞날 수업이 먼저, 없으면 정기 요일에서 계산."""
+    if st.get('active') is False: return None
+    fut = sorted((x for x in sessions if x.get('sid') == sid and x.get('kind', 'lesson') in ('lesson', 'consult') and (x.get('date') or '') >= today and empty(x)), key=lambda x: (x['date'], x.get('start') or ''))
+    if fut: return {'date': fut[0]['date'], 'time': fut[0].get('start') or None}
+    d0 = datetime.date.fromisoformat(today); off = st.get('plan') or {}; busy = {x.get('date') for x in sessions if x.get('sid') == sid}
+    for i in range(35):
+        d = d0 + datetime.timedelta(days=i); k = d.isoformat()
+        if k in busy or (off.get(k) or {}).get('off'): continue
+        for sl in sorted(st.get('slots') or [], key=lambda z: z.get('time') or ''):
+            if sl.get('dow') == (d.weekday() + 1) % 7: return {'date': k, 'time': sl.get('time')}
+    return None
+
 def key_of(k): return base64.urlsafe_b64decode(k + '=' * (-len(k) % 4))
 
 def main(db, repo):
@@ -46,7 +59,7 @@ def main(db, repo):
         S.sort(key=lambda r: (r.get('date') or '', r.get('no') if isinstance(r.get('no'), (int, float)) else -1))
         cur = [x.get('no') for x in sessions if x.get('sid') == sid and isinstance(x.get('no'), (int, float)) and (x.get('date') or '9') <= today
                and x.get('kind') != 'event' and not (x.get('kind', 'lesson') == 'lesson' and empty(x))]
-        body = {"curNo": max(cur) if cur else None, "teacher": "김용준", "student": {"display": pub.get('display') or st.get('name'), "elective": st.get('elective'), "unit": st.get('unit') or '차시'}, "sessions": S, "ksim": (st.get("ksim") if isinstance(st.get("ksim"), dict) and st["ksim"].get("show") is not False else None), "sims": [{"label": x.get("label"), "date": x.get("date"), "fit": x.get("fit"), "reach": x.get("reach"), "fitTotal": x.get("fitTotal"), "reachTotal": x.get("reachTotal"), "fit0": x.get("fit0"), "reach0": x.get("reach0"), "memo": x.get("memo"), "nb": x.get("nb"), "nb0": x.get("nb0"), "fitTop": x.get("fitTop"), "fitTop0": x.get("fitTop0")} for x in (st.get("sims") or []) if x.get("show") is not False], "univ": ({k: st["univ"].get(k) for k in ("source","date","basis","input","fit","reach","fitTotal","reachTotal","nubaek")} if isinstance(st.get("univ"), dict) else None), "mocks": [{"label": m.get("label"), "date": m.get("date"), "note": m.get("note"), "items": m.get("items") or {}} for m in (st.get("mocks") or [])], "farewell": ({"title": st["farewell"].get("title"), "text": st["farewell"]["text"]} if isinstance(st.get("farewell"), dict) and st["farewell"].get("text") and st["farewell"].get("show") is not False else None), "advice": ({"text": st["advice"]["text"], "date": st["advice"].get("date")} if isinstance(st.get("advice"), dict) and st["advice"].get("text") and st["advice"].get("show") is not False else None)}
+        body = {"next": next_of(sid, st, sessions, today), "curNo": max(cur) if cur else None, "teacher": "김용준", "student": {"display": pub.get('display') or st.get('name'), "elective": st.get('elective'), "unit": st.get('unit') or '차시'}, "sessions": S, "ksim": (st.get("ksim") if isinstance(st.get("ksim"), dict) and st["ksim"].get("show") is not False else None), "sims": [{"label": x.get("label"), "date": x.get("date"), "fit": x.get("fit"), "reach": x.get("reach"), "fitTotal": x.get("fitTotal"), "reachTotal": x.get("reachTotal"), "fit0": x.get("fit0"), "reach0": x.get("reach0"), "memo": x.get("memo"), "nb": x.get("nb"), "nb0": x.get("nb0"), "fitTop": x.get("fitTop"), "fitTop0": x.get("fitTop0")} for x in (st.get("sims") or []) if x.get("show") is not False], "univ": ({k: st["univ"].get(k) for k in ("source","date","basis","input","fit","reach","fitTotal","reachTotal","nubaek")} if isinstance(st.get("univ"), dict) else None), "mocks": [{"label": m.get("label"), "date": m.get("date"), "note": m.get("note"), "items": m.get("items") or {}} for m in (st.get("mocks") or [])], "farewell": ({"title": st["farewell"].get("title"), "text": st["farewell"]["text"]} if isinstance(st.get("farewell"), dict) and st["farewell"].get("text") and st["farewell"].get("show") is not False else None), "advice": ({"text": st["advice"]["text"], "date": st["advice"].get("date")} if isinstance(st.get("advice"), dict) and st["advice"].get("text") and st["advice"].get("show") is not False else None)}
         key = key_of(pub['key']); out = os.path.join(repo, pub['path'], 'data.json')
         try:
             E = json.load(open(out))
