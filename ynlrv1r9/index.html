@@ -299,6 +299,15 @@ footer{padding-top:14px}
 #app>.stats{margin-top:0;background:none;border:0;box-shadow:none;border-radius:0;gap:14px}
 #app>.stats .stat,#app>.stats .stat:first-child{background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px 22px}
 @media (max-width:520px){#app>.stats{margin-top:0;gap:10px}#app>.stats .stat,#app>.stats .stat:first-child,#app>.stats .stat:nth-child(n+3){border:1px solid var(--edge);border-radius:16px;padding:16px 16px 18px}}
+
+/* 윤곽선 대신 그림자 */
+:root{--bg:#f5f5f7;--sunk:#f5f5f7;--edge:transparent;--shadow:0 1px 2px rgba(0,0,0,.03),0 6px 24px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--sunk:#28282b;--hover:#343438;--edge:transparent;--shadow:none}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1c1c1e;--sunk:#28282b;--hover:#343438;--edge:transparent;--shadow:none}
+#app>header.top,#app>.stats .stat,#app>.stats .stat:first-child,#app>.stats .stat:nth-child(n+3),.card,.kswrap,.fwc{border:0;box-shadow:var(--shadow)}
+.card .kswrap,.kswrap .card{box-shadow:none}
+.blk.note,.ugrp,.ugrp.fit,.ugrp.reach,.simcard,.seg{border:0}
+input[type=search]{border-color:transparent}input[type=search]:focus{border-color:var(--accent)}
 </style>
 
 <div class="wrap" id="lock">
