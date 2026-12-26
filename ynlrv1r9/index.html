@@ -293,6 +293,12 @@ footer{padding-top:14px}
 .card .tbl th:first-child,.card .tbl td:first-child,.card>.tbl th:first-child,.card>.tbl td:first-child{padding-left:20px}
 .card .tbl th:last-child,.card .tbl td:last-child,.card>.tbl th:last-child,.card>.tbl td:last-child{padding-right:20px!important}
 .log{padding:0 20px 6px}.seg button{padding:0 11px;font-size:14px}.kswrap>summary header{padding:20px 56px 20px 20px}.kswrap>summary .utog{right:18px;top:24px}.kswrap>.body{padding:0 20px 22px}}
+
+/* 이름 판과 숫자 카드를 따로 */
+#app>header.top{border-radius:18px;border-bottom:1px solid var(--edge)}
+#app>.stats{margin-top:0;background:none;border:0;box-shadow:none;border-radius:0;gap:14px}
+#app>.stats .stat,#app>.stats .stat:first-child{background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px 22px}
+@media (max-width:520px){#app>.stats{margin-top:0;gap:10px}#app>.stats .stat,#app>.stats .stat:first-child,#app>.stats .stat:nth-child(n+3){border:1px solid var(--edge);border-radius:16px;padding:16px 16px 18px}}
 </style>
 
 <div class="wrap" id="lock">
