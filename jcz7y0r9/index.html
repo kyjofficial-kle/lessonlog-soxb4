@@ -257,6 +257,54 @@ footer{font-size:14px;color:var(--muted)}
 @media (max-width:520px){.mt th,.card .tbl .mt th{font-size:13px}.mt th,.mt td{padding-right:7px!important}.mt td{font-size:14px!important;padding-block:12px!important}.mt th:last-child,.mt td:last-child{padding-right:0!important}}
 #report .rpt{border-top:1px solid var(--line)}#report .rpt:first-child{border-top:0}#report summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;cursor:pointer;list-style:none;font-size:17px;font-weight:700}#report summary::-webkit-details-marker{display:none}#report summary small{color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
 #report .rtx{font-size:16px;line-height:1.75;padding:2px 0 14px;max-width:62ch}#report .rtx p{margin:0 0 14px}#report .rtx h3{font-size:17px;font-weight:700;margin:26px 0 8px;letter-spacing:-.03em}#report .rtx ul{margin:0 0 14px;padding:0;list-style:none}#report .rtx li{padding:0 0 0 16px;position:relative;margin:7px 0}#report .rtx li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+
+/* ---------- 색과 구분: 옅은 색 머리, 두꺼운 구역선, 뜻이 있는 색 박스 ---------- */
+:root{--b1:#eef4ff;--b1l:#d5e2fd;--b1t:#1f4fc4;--g1:#eaf7f0;--g1l:#cdead9;--g1t:#137247;--o1:#fff4e6;--o1l:#fbdfba;--o1t:#a05300;--y1:#fffaeb;--y1l:#f3e3b3;--y1t:#7d5a00;--band:#eff1f5;--line:#e4e7ed;--line2:#cfd4dd;--muted:#5c6370}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--b1:#18213c;--b1l:#2b3a66;--b1t:#a3b9ff;--g1:#14281d;--g1l:#24492f;--g1t:#7fdca9;--o1:#2f2212;--o1l:#573d1c;--o1t:#f5b867;--y1:#29230f;--y1l:#4b401b;--y1t:#e9c968;--band:#1b1b20;--line:#2c2c33;--line2:#404049;--muted:#a3a3ad}}
+:root[data-theme="dark"]{--b1:#18213c;--b1l:#2b3a66;--b1t:#a3b9ff;--g1:#14281d;--g1l:#24492f;--g1t:#7fdca9;--o1:#2f2212;--o1l:#573d1c;--o1t:#f5b867;--y1:#29230f;--y1l:#4b401b;--y1t:#e9c968;--band:#1b1b20;--line:#2c2c33;--line2:#404049;--muted:#a3a3ad}
+.wrap{padding-top:0;gap:0;--px:24px}
+#app>*{margin:0}
+/* 머리: 화면 너비를 채우는 옅은 파랑 */
+#app>header.top{position:relative;padding:26px 0 28px;background:none;isolation:isolate}
+#app>header.top::before{content:"";position:absolute;inset:0;background:var(--b1);box-shadow:0 0 0 100vmax var(--b1);clip-path:inset(-60px -100vmax 0);z-index:-1}
+#app>header.top .eyebrow{color:var(--b1t);font-weight:600;font-size:15px}
+#app>header.top h1{margin-top:22px;font-weight:700}#app>header.top .lede{color:var(--ink2);margin-top:10px}.nx{color:var(--b1t);font-weight:600;margin-bottom:6px}
+/* 요약 숫자: 색 박스 */
+#app>.stats{gap:10px;margin:22px 0 26px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#app>.stats .stat{border:1px solid var(--b1l);background:var(--b1);border-radius:16px;padding:16px 18px 18px}#app>.stats .stat .k{color:var(--b1t);font-weight:600;font-size:14px}#app>.stats .stat .v{font-weight:700;font-size:36px}#app>.stats .stat .s{color:var(--ink2)}
+#app>.stats .stat:nth-child(2){background:var(--o1);border-color:var(--o1l)}#app>.stats .stat:nth-child(2) .k{color:var(--o1t)}
+#app>.stats .stat:nth-child(3){background:var(--g1);border-color:var(--g1l)}#app>.stats .stat:nth-child(3) .k{color:var(--g1t)}
+#fwhome:not(:empty){margin:0 0 30px}#app>.top+.stats[hidden]+#fwhome:not(:empty){margin-top:24px}
+/* 구역: 두꺼운 구분선 */
+#app>.card{position:relative;padding:38px 0 32px}
+#app>.card::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+#app>.card>header h2,.kswrap header h2{font-weight:700;font-size:22px;padding-left:13px;position:relative}
+#app>.card>header h2::before,.kswrap header h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.16em;width:4px;border-radius:2px;background:var(--accent)}
+#coach{background:none;border-radius:0;padding:38px 0 32px}#coach .tnote{background:var(--b1);border:1px solid var(--b1l);border-radius:16px;padding:20px 22px;color:var(--ink)}
+/* 수업 기록 */
+.sess .h b{font-weight:700}.sess{border-top:1px solid var(--line2)}.log>.sess:first-child{border-top:0}
+.blks{gap:12px}.blk,.blk.note{border-radius:14px;padding:16px 18px 18px;border:1px solid var(--line)}
+.blk .bt{font-weight:700;font-size:15px;margin-bottom:8px}
+.blk:has(.prog){background:var(--b1);border-color:var(--b1l)}.blk:has(.prog) .bt{color:var(--b1t)}
+.blk:has(.hwl){background:var(--g1);border-color:var(--g1l)}.blk:has(.hwl) .bt{color:var(--g1t)}
+.blk.note{background:var(--y1);border-color:var(--y1l)}.blk.note .bt{color:var(--y1t)}.blk.note p{line-height:1.8;color:var(--ink)}
+.blk.results{background:var(--o1);border-color:var(--o1l)}.blk.results .bt{color:var(--o1t)}
+.prog li,.hwl li{color:var(--ink)}.hwl li::before{color:var(--g1t);font-weight:700}
+.tag{background:var(--surface);border:1px solid var(--b1l);color:var(--b1t);font-weight:600}
+/* 상담 리포트 */
+#report .rtx{max-width:none;padding-bottom:4px}#report .rsec{border:1px solid var(--b1l);background:var(--b1);border-radius:16px;padding:16px 20px 8px;margin:0 0 12px}#report .rsec h3{margin:0 0 6px;color:var(--b1t);font-size:17px}
+#report .rsec:nth-of-type(3n+2){background:var(--o1);border-color:var(--o1l)}#report .rsec:nth-of-type(3n+2) h3{color:var(--o1t)}#report .rsec:nth-of-type(3n){background:var(--g1);border-color:var(--g1l)}#report .rsec:nth-of-type(3n) h3{color:var(--g1t)}
+#report .rsec ul{margin:0}#report .rsec li{padding:11px 0;margin:0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}#report .rsec li:first-child{border-top:0}#report .rsec li::before{display:none}#report .rsec li b{display:block;font-weight:700;color:var(--ink);margin-bottom:1px}#report .rsec+p{margin-top:20px}
+/* 표 */
+th,.card>.tbl th{background:var(--band);font-weight:600;color:var(--ink2);padding-block:10px}th:first-child,td:first-child,.card>.tbl td:first-child,.card>.tbl th:first-child{padding-left:12px}th:last-child,td:last-child,.card>.tbl td:last-child,.card>.tbl th:last-child{padding-right:12px}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}td b{font-weight:700}
+.pill{background:var(--b1);color:var(--b1t);font-weight:600}.seg{border:1px solid var(--line)}.seg button[aria-pressed="true"]{color:var(--b1t);font-weight:700}
+.month summary{font-weight:700}.more{background:var(--b1);color:var(--b1t)}
+.ugrp,.ugrp.fit,.ugrp.reach,.simcard{border:1px solid var(--line)}.ugrp.fit{border-color:var(--g1l)}.ugrp.reach{border-color:var(--o1l)}
+input[type=search]{border:1px solid var(--line2)}
+.fwc{border:1px solid color-mix(in srgb,#c8596b 26%,var(--surface));border-radius:20px}
+footer{padding-top:22px;border-top:1px solid var(--line)}
+@media (max-width:520px){#app>.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#app>.stats .stat{padding:14px 14px 16px}#app>.stats .stat .v{font-size:31px}#app>.stats .stat:nth-child(3){grid-column:1/-1}.wrap{gap:0;padding-top:0}#app>.card{padding:34px 0 28px}.blk,.blk.note{padding:14px 16px 16px}#report .rsec{padding:14px 16px 6px}.card .tbl .mt th:first-child,.card .tbl .mt td:first-child{padding-left:8px}
+.fwc .art{opacity:.22}}
 </style>
 
 <div class="wrap" id="lock">
@@ -571,6 +619,9 @@ function renderReports(){ const R = D.reports || []; if(!R.length) return; const
   const last = sessions.length ? sessions[sessions.length-1].date : "", body = t => { let h = "", ul = [], p = []; const fl = () => { if(ul.length) h += `<ul>${ul.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`; if(p.length) h += `<p>${p.map(esc).join("<br>")}</p>`; ul = []; p = []; };
     for(const raw of String(t).split("\n")){ const l = raw.trim(); if(!l){ fl(); continue; } if(/^\d+\.\s/.test(l) && l.length < 24){ fl(); h += `<h3>${esc(l.replace(/^\d+\.\s*/, ""))}</h3>`; continue; } if(/^[-•]\s/.test(l)){ if(p.length) fl(); ul.push(l.slice(1).trim()); continue; } if(ul.length) fl(); p.push(l); } fl(); return h; };
   el.innerHTML = `<header><div><h2>상담 리포트</h2></div></header><div class="body">${R.map((r,i) => `<details class="rpt"${i ? "" : " open"}><summary><span>${esc(r.title)}</span><small>${md(r.date)}</small></summary><div class="rtx">${body(r.text)}</div></details>`).join("")}</div>`;
+  for(const x of el.querySelectorAll(".rtx")){ // 소제목마다 한 박스, "항목: 설명"은 항목을 굵게
+    for(const h of [...x.querySelectorAll("h3")]){ const b = document.createElement("div"); b.className = "rsec"; h.before(b); let n = h; while(n && !(n !== h && n.tagName === "H3") && !(n.tagName === "P" && b.querySelector("ul"))){ const nx = n.nextElementSibling; b.append(n); n = nx; } }
+    for(const li of x.querySelectorAll("li")) li.innerHTML = li.innerHTML.replace(/^([^:.]{1,18}):\s+/, "<b>$1</b>"); }
   if(R[0].date < last) document.getElementById("week").after(el); }
 renderWeek(); renderReports(); renderAdvice(); renderAll(); renderUniv(); renderKsim(); renderSims();
 renderScore(); renderHw(); renderLog();
