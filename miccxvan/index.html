@@ -291,12 +291,13 @@ th,.card>.tbl th{font-size:13px;font-weight:500;color:var(--muted);border-bottom
 .pill{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}.more{background:var(--hover);color:var(--ink2);min-height:50px;font-size:15px}
 .ugrp,.ugrp.fit,.ugrp.reach,.simcard{background:var(--sunk);border-radius:16px}.gchip.g1,.gchip.g2{background:var(--accent-soft);color:var(--accent-ink)}.gchip.g3,.gchip.g4,.gchip.g5{background:var(--hover);color:var(--ink2)}.dl.up{color:var(--accent-ink)}.smemo{color:var(--accent-ink)}
 input[type=search]{background:var(--hover)}.fwc{border:0;border-radius:20px}footer{padding-top:14px;color:var(--muted)}
+.stat .v.none{color:var(--faint)!important}
 @media (max-width:520px){.wrap{padding:0 14px 40px;gap:12px}#app>header.top{padding:26px 8px 12px}#app>.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#app>.stats .stat{padding:18px 18px 20px}#app>.stats .stat .v{font-size:30px}#app>.stats .stat:nth-child(3){grid-column:1/-1}
 .card,#coach{padding:24px 20px 22px}.blk.note{padding:16px 16px 18px}.fwc .art{opacity:.2}}
 </style>
 
 <div class="wrap" id="lock">
-  <header class="top"><div class="eyebrow"><span class="dot" aria-hidden="true"></span><span>국어 수업 기록</span><span>·</span><span>김용준 선생님</span></div>
+  <header class="top"><div class="eyebrow"><span class="dot" aria-hidden="true"></span><span>국어 수업 기록</span></div>
   <h1>학부모 확인</h1><p class="lede">선생님께 받은 링크로 열면 수업 기록이 바로 보입니다.</p></header>
   <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px">
     <p id="lockmsg" style="margin:0;font-weight:700">기록을 여는 중입니다…</p>
@@ -306,7 +307,7 @@ input[type=search]{background:var(--hover)}.fwc{border:0;border-radius:20px}foot
 </div>
 <div class="wrap" id="app" hidden>
   <header class="top">
-    <div class="eyebrow"><span class="dot" aria-hidden="true"></span><span>국어 수업 기록</span><span>·</span><span id="teacher"></span></div>
+    <div class="eyebrow"><span class="dot" aria-hidden="true"></span><span>국어 수업 기록</span></div>
     <h1 id="name">수업 기록</h1>
     <p class="lede" id="lede"></p>
   </header>
@@ -373,7 +374,6 @@ function message(s){
 
 /* 헤더·요약 */
 const first = (sessions.find(s => s.kind === "lesson" || s.kind === "consult") || sessions[0])?.date, gen = D.generatedAt;
-document.getElementById("teacher").textContent = `담당 ${D.teacher} 선생님`;
 document.getElementById("name").textContent = `${D.student.display} 학생`;
 { const N = D.next; if(N && N.date >= ymd(new Date())){ const d = pd(N.date), [h, mi] = String(N.time || "").split(":").map(Number);
   const tm = N.time ? `${h < 12 ? "오전" : h < 18 ? "오후" : "저녁"} ${h > 12 ? h - 12 : h}시${mi ? " " + mi + "분" : ""}` : "";
@@ -386,11 +386,11 @@ const lastAny = [...exams].reverse().find(e => !e.official && e.raw != null);
 const hwRecent = lessons.filter(s => s.hwRate != null).slice(-4);
 const hwAvg = hwRecent.length ? Math.round(hwRecent.reduce((a,s)=>a+s.hwRate,0)/hwRecent.length) : null;
 const isCsat = !!lastOff && /^\d{4} 수능$/.test(lastOff.title || "");
-const stat = (k,v,s) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const stat = (k,v,s) => `<div class="stat"><div class="k">${k}</div><div class="v${v === "—" ? " none" : ""}">${v}</div><div class="s">${s}</div></div>`;
 document.getElementById("stats").innerHTML =
   stat(isCsat ? "수능 국어" : "최근 평가원·교육청", lastOff ? `${lastOff.raw}<small>점</small>` : "—", lastOff ? `${isCsat && lastOff.pct ? "" : esc(lastOff.title)}${lastOff.pct?`${isCsat ? "" : " · "}백분위 ${esc(lastOff.pct)}`:""}${lastOff.grade?` · ${esc(lastOff.grade)}등급`:""}` : "기록 없음") +
   stat("최근 사설 모의고사", lastAny ? `${lastAny.raw}<small>점</small>` : "—", lastAny ? `${esc(lastAny.title)} · ${md(lastAny.date)}` : "기록 없음") +
-  stat(`숙제 이행 · 최근 ${hwRecent.length || 4}${unitW}`, hwAvg == null ? "—" : `${hwAvg}<small>%</small>`, `최근 ${hwRecent.length}${unitW} 평균`);
+  stat(`숙제 이행 · 최근 ${hwRecent.length || 4}${unitW}`, hwAvg == null ? "—" : `${hwAvg}<small>%</small>`, hwAvg == null ? "기록 없음" : `최근 ${hwRecent.length}${unitW} 평균`);
 
 /* 차트 */
 const CH = {}; let n = 0;
@@ -615,7 +615,6 @@ renderWeek(); renderReports(); renderAdvice(); renderAll(); renderUniv(); render
 renderScore(); renderHw(); renderLog();
 if(!exams.length && !lessons.some(s => s.pretest)) document.getElementById("score").hidden = true; // 막 시작한 학생: 빈 칸은 숨긴다
 if(!lessons.some(s => s.hwRate != null)) document.getElementById("hw").hidden = true;
-if(!exams.length && hwAvg == null) document.getElementById("stats").hidden = true;
 if(sessions.length < 2) document.getElementById("log").hidden = true;
 };
 </script>
